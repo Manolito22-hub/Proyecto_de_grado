@@ -51,3 +51,21 @@ Este proyecto convierte esos reportes en una señal diaria, medible y trazable q
 ```bash
 pip install streamlit pandas scikit-learn pdfplumber
 streamlit run app_calderas_v2.py
+
+
+```
+
+La aplicación lee los reportes PDF nuevos, calcula las características y muestra el estado de cada caldera:
+
+- **Controlado:** probabilidad menor de 50 %
+- **Alerta:** probabilidad entre 50 % y 75 %
+- **Crítico:** probabilidad mayor de 75 %
+- **Cambio recomendado:** probabilidad de 65 % o más, 3 días o más en alerta y tendencia ascendente del IDC
+
+## Tecnologías
+
+Python, pandas, scikit-learn, Streamlit, Jupyter Notebook, CRISP-DM.
+
+## Nota sobre los datos
+
+Los reportes de laboratorio y el dataset consolidado no se incluyen por confidencialidad operativa de Hidrocasanare.
