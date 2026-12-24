@@ -1,44 +1,53 @@
-# Modelo Predictivo para Cambio de Calderas — Hidrocasanare
+# Modelo de machine learning para optimizar el cambio de calderas en una refinería
 
-## Descripción
-Proyecto de grado — Especialización en Ciencia de Datos y Analítica, UNAD.
+Trabajo de grado de la Especialización en Ciencia de Datos y Analítica, Universidad Nacional Abierta y a Distancia (UNAD), 2026.
 
-Implementación de un modelo analítico de clasificación supervisada 
-(Random Forest) para apoyar la decisión operativa de cambio de 
-calderas pirotubulares B801-A y B801-B en Hidrocasanare, basado en 
-parámetros fisicoquímicos del agua de operación (2023-2026).
+**Autor:** Manuel David Niño Mojica
+**Documento completo:** [Repositorio Institucional UNAD](https://repository.unad.edu.co/handle/10596/84439)
 
-**Autor:** Manuel David Niño Mojica  
-**Directora:** Lina Rocío Rivadeneira Muñoz  
-**Universidad:** UNAD — 2026
+## El problema
 
-## Resultados principales
-- Modelo: Random Forest
-- AUC-ROC prueba 2025: 0.8096
-- AUC-ROC validación 2026: 0.8613
-- Recall validación 2026: 0.9600
-- Anticipación correcta: 10 de 12 cambios evaluables (83.3%)
+En la refinería de Hidrocasanare (Casanare, Colombia), las calderas pirotubulares B801-A y B801-B operan en rotación. La decisión de retirar una para mantenimiento o lavado químico se tomaba con base en la experiencia del personal y en la revisión visual de los reportes de laboratorio, sin un criterio cuantitativo.
 
-## Archivos del repositorio
+Este proyecto convierte esos reportes en una señal diaria, medible y trazable que apoya esa decisión.
+
+## Resultados
+
+| Métrica | Prueba 2025 | Validación con datos no vistos 2026 |
+|---|---|---|
+| AUC-ROC | 0,81 | 0,86 |
+| Recall | 0,89 | 0,96 |
+| F1 | 0,77 | 0,77 |
+
+- Alerta de al menos 3 días antes del **83 %** de los cambios de caldera evaluados en 2026, y alguna señal previa en todos.
+- El análisis exploratorio reveló una subdosificación crónica de sulfitos y fosfatos, y un pH de alimentación fuera de rango en el 95 % de los días.
+
+## Metodología (CRISP-DM)
+
+1. **Extracción:** procesamiento automatizado de 1.196 reportes PDF de laboratorio (enero 2023 a mayo 2026), con auditoría y corrección de errores de extracción.
+2. **Variable objetivo:** Índice de Deterioro Compuesto (IDC) construido con 10 variables fisicoquímicas del agua de alimentación y de purga, según los umbrales del protocolo de laboratorio. Un día es crítico cuando 5 o más variables están fuera de rango.
+3. **Características:** 44 variables de tendencia (medias móviles, pendientes y desviaciones en ventanas de 7 y 30 días).
+4. **Modelado:** comparación de regresión logística, árbol de decisión, Random Forest y Gradient Boosting, con partición temporal estricta para evitar fuga de información.
+5. **Validación retrospectiva:** contra los cambios de caldera que realmente se hicieron en 2026.
+6. **Entrega:** aplicación web en Streamlit con semáforo de riesgo por caldera.
+
+## Estructura del repositorio
+
 | Archivo | Descripción |
-|---------|-------------|
-| `Calderas_Hidrocasanare_OE1_OE2_V4.ipynb` | Notebook 1: Extracción de PDFs y análisis exploratorio |
-| `Calderas_Hidrocasanare_Notebook2_OE2_OE3_V4.ipynb` | Notebook 2: Entrenamiento y validación del modelo |
-| `Calderas_Hidrocasanare_Notebook3_Prediccion_v6.ipynb` | Notebook 3: Diagnóstico predictivo con nuevos PDFs |
-| `app_calderas_v2.py` | Aplicación web Streamlit de diagnóstico operativo |
-| `Ejecutar_App_Calderas.bat` | Acceso directo para ejecutar la aplicación |
-| `modelo_random_forest.pkl` | Modelo Random Forest entrenado |
-| `scaler.pkl` | Escalador ajustado con datos de entrenamiento |
-| `medianas_imputacion.json` | Valores de imputación para nuevos datos |
-| `feature_cols.json` | Orden de las 44 features del modelo |
+|---|---|
+| `Notebook_1.ipynb` | Extracción de PDFs, limpieza y análisis exploratorio |
+| `Notebook_2.ipynb` | Entrenamiento, comparación de modelos y validación 2026 |
+| `Notebook_3.ipynb` | Diagnóstico con reportes nuevos sin reentrenar |
+| `modelo_random_forest.pkl` | Modelo entrenado |
+| `scaler.pkl` | Escalador ajustado con los datos de entrenamiento |
+| `medianas_imputacion.json` | Valores de imputación para datos faltantes |
+| `feature_cols.json` | Orden de las 44 características del modelo |
 | `parametros_modelo.json` | Métricas y constantes del modelo |
+| `app_calderas_v2.py` | Aplicación web de diagnóstico en Streamlit |
+| `Ejecutar_App_Calderas.bat` | Acceso directo para lanzar la aplicación en Windows |
 
-## Nota sobre los datos
-Los reportes PDF del laboratorio y el dataset consolidado no están 
-incluidos en este repositorio por razones de confidencialidad 
-operativa de Hidrocasanare.
+## Cómo ejecutar la aplicación
 
-## Requisitos
-- Python 3.9+
-- Anaconda
-- Ver librerías en requirements.txt
+```bash
+pip install streamlit pandas scikit-learn pdfplumber
+streamlit run app_calderas_v2.py
